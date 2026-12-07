@@ -15,7 +15,6 @@ typedef struct {
     int price;
     int owned;
     int history[DAYS + 1]; // 날짜별 주가
-    double avg;
     double change;
 } Stock;
 typedef struct {
@@ -45,7 +44,6 @@ int score = 0;
 int goals[3] = {1020000, 1080000, TARGET};
 int points[3] = {25, 35, 100};
 int mission[3];
-double realized = 0; // 실현손익
 char names[STOCKS][20] = {"NVIDIA", "Tesla", "Apple", "Samsung", "SK Hynix", "Hyundai Motor", "Doosan Enerbility"};
 int prices[STOCKS] = {260000, 340000, 280000, 85000, 220000, 240000, 65000};
 
@@ -196,18 +194,11 @@ void trade(int buy) { // 매수, 매도
     }
     int cost = stock[i].price * count;
     if (buy == 1) {
-        double oldCost = stock[i].avg * stock[i].owned; // 기존 매수 금액
-        double totalCost = oldCost + cost;
-        int totalCount = stock[i].owned + count;
-        stock[i].avg = totalCost / totalCount; // 평균 매수가 계산
-        stock[i].owned = totalCount;
+        stock[i].owned += count;
         cash -= cost;
     } else {
-        double profit = (stock[i].price - stock[i].avg) * count; // 매도 손익
-        realized += profit;
         stock[i].owned -= count;
         cash += cost;
-        if (stock[i].owned == 0) stock[i].avg = 0;
     }
     // 거래 내역 저장
     history[tradeCount].day = day;
@@ -217,7 +208,7 @@ void trade(int buy) { // 매수, 매도
     history[tradeCount].price = stock[i].price;
     tradeCount++;
     trades++;
-    puts("Trade complete!");  
+    puts("Trade complete!");
 }
 
 void show_market(void) { // 메인 화면
@@ -249,7 +240,6 @@ void show_market(void) { // 메인 화면
         if (stock[i].owned > 0) color(10);
         else color(7);
         printf(" | Held %d", stock[i].owned);
-        if (stock[i].owned > 0) printf(" | Avg %.0f", stock[i].avg);
         color(7);
         putchar('\n');
     }
@@ -265,11 +255,9 @@ void show_market(void) { // 메인 화면
 }
 
 void portfolio(void) { // 보유 종목 및 거래 내역
-    printf("Realized P/L %+.0f KRW\n", realized);
     for (int i = 0; i < STOCKS; i++) {
         if (stock[i].owned > 0) {
-            double profit = (stock[i].price - stock[i].avg) * stock[i].owned;
-            printf("%s | Held %d | P/L %+.0f KRW\n", names[i], stock[i].owned, profit);
+            printf("%s | Held %d\n", names[i], stock[i].owned);
         }
     }
     printf("Trade history (%d records, latest first)\n", tradeCount);
