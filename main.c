@@ -217,7 +217,7 @@ void trade(int buy) { // 매수, 매도
     history[tradeCount].price = stock[i].price;
     tradeCount++;
     trades++;
-    puts("Trade complete!");
+    puts("Trade complete!");  
 }
 
 void show_market(void) { // 메인 화면
